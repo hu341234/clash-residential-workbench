@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>住宅IP配置工作台 · Homeport Pro</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --border: #e6e3dc;
+    --text: #1c1b18;
+    --muted: #6e6a61;
+    --primary: #1f6f54;
+    --primary-hover: #175640;
+    --accent-bg: #eef7f3;
+    --warn-bg: #fff8eb;
+    --warn-border: #f1d299;
+    --warn-text: #8a5600;
+    --err-bg: #fdf1f1;
+    --err-border: #f2b8b8;
+    --err-text: #a62626;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 26px 20px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    line-height: 1.55;
+  }
+  .container { max-width: 1220px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  h1 { margin: 0 0 4px; font-size: 23px; font-weight: 700; letter-spacing: -0.3px; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+  .badge-pill {
+    background: var(--accent-bg);
+    color: var(--primary);
+    border: 1px solid #c3e3d6;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .quick-switch-bar {
+    background: #1c2823;
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 13px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .workspace-shell {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .toc-sidebar {
+    position: sticky;
+    top: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 2px 10px rgba(20, 20, 18, 0.04);
+  }
+  .toc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .toc-head-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .view-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: #f2f0ea;
+    padding: 3px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+  }
+  .vm-btn {
+    padding: 5px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+  }
+  .vm-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .toc-nav { display: flex; flex-direction: column; gap: 5px; }
+  .toc-item {
+    width: 100%;
+    justify-content: space-between;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: transparent;
+    color: #3a3832;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .toc-item:hover:not(:disabled) { background: #f5f3ed; }
+  .toc-item.active {
+    background: var(--accent-bg);
+    color: var(--primary);
+    border-color: #bfe0d2;
+    font-weight: 700;
+  }
+  .toc-badge {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: #efede6;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .toc-item.active .toc-badge { background: #d3ede2; color: #0f523b; }
+  .toc-badge.ok { background: #d1fae5; color: #065f46; }
+  .toc-badge.err { background: #fee2e2; color: #991b1b; }
+  .toc-quick-actions {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .main-pane { min-width: 0; }
+  .mod-section.hidden-in-paged { display: none; }
+  .prof-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: #f8f7f3;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+  .prof-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: #fff;
+    border: 1px solid #dad6cc;
+    font-size: 12px;
+    font-weight: 600;
+    color: #2f2d28;
+  }
+  .prof-chip.is-cur {
+    border-color: #8cc9b0;
+    background: #eef8f3;
+    color: #0f523b;
+  }
+  .spd-scroll-box {
+    max-height: 410px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+  .spd-scroll-box .spd-table { margin-top: 0; }
+  .spd-scroll-box .spd-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  .filter-pill {
+    padding: 4px 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    background: #f2f0ea;
+    color: var(--muted);
+    border: 1px solid transparent;
+  }
+  .filter-pill.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  @media (max-width: 920px) {
+    .workspace-shell { grid-template-columns: 1fr; }
+    .toc-sidebar { position: static; }
+    .toc-nav { flex-direction: row; flex-wrap: wrap; }
+    .toc-item { width: auto; flex: 1 1 auto; }
+    .toc-quick-actions { flex-direction: row; flex-wrap: wrap; }
+  }
+  .qs-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .qs-btn {
+    background: rgba(255,255,255,0.12);
+    color: #e8f1ed;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 9px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .qs-btn:hover:not(:disabled) { background: rgba(255,255,255,0.22); }
+  .qs-btn.current {
+    background: #2cb684;
+    color: #0b241b;
+    border-color: #2cb684;
+    font-weight: 700;
+  }
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(20, 20, 18, 0.03);
+  }
+  .step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--text); color: #fff; font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step-title { font-size: 17px; font-weight: 700; margin: 0; }
+  .slots-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 780px) { .slots-grid { grid-template-columns: 1fr; } }
+  .slot-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    background: #faf9f6;
+  }
+  .slot-box.active { border-color: #9ecbb9; background: #fcfefd; }
+  .slot-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; gap: 8px;
+  }
+  .slot-enable {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  .paste-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  input[type="text"], input[type="number"], input[type="password"], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid #d7d3c9;
+    border-radius: 8px; font-size: 13.5px; background: #fff; color: var(--text); font-family: inherit;
+  }
+  .field-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; margin-bottom: 8px; }
+  .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  button {
+    cursor: pointer; border: 1px solid transparent; border-radius: 8px;
+    padding: 8px 14px; font-size: 13.5px; font-weight: 600; font-family: inherit;
+    transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  button:disabled { opacity: 0.58; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-outline { background: #fff; border-color: #d2cec4; color: var(--text); }
+  .btn-outline:hover:not(:disabled) { background: #f2f0ea; }
+  .btn-danger { background: #b83227; color: #fff; border-color: #a1281e; }
+  .btn-danger:hover:not(:disabled) { background: #96241b; }
+  .qs-btn.danger { background: #c4392d; border-color: #e06358; color: #fff; }
+  .qs-btn.danger:hover:not(:disabled) { background: #a52b20; }
+  .btn-lg { padding: 11px 20px; font-size: 14.5px; }
+  .audit-panel { margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: 12.5px; display: none; }
+  .audit-panel.pass { display: block; background: var(--accent-bg); border: 1px solid #bfe0d2; color: #134b38; }
+  .audit-panel.warn { display: block; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+  .audit-panel.fail { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+  .history-bar { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 13px; }
+  .hist-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .hist-chip {
+    background: #f3f1eb; border: 1px solid #dedad0; border-radius: 8px;
+    padding: 5px 10px; font-size: 12.5px; cursor: pointer;
+  }
+  .hist-chip:hover { background: #e8e5dc; }
+  .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .preset-item {
+    border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
+    display: flex; align-items: flex-start; gap: 9px; cursor: pointer; background: #fcfbf9;
+  }
+  .preset-item strong { display: block; font-size: 13.5px; }
+  .preset-item span { font-size: 12px; color: var(--muted); }
+  .action-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tab-btn { padding: 8px 14px; border-radius: 8px; background: #f0eee8; color: var(--muted); font-size: 13px; }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+  textarea.code-box {
+    font-family: Consolas, "SFMono-Regular", monospace; font-size: 12px;
+    height: 150px; background: #fbfaf7; resize: vertical;
+  }
+  .exp-panel { display: none; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; background: #fcfbf9; }
+  .exp-panel.active { display: block; }
+  .guide-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); padding: 10px 14px; border-radius: 9px; font-size: 13px; margin-bottom: 14px; }
+  .guide-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .guide-step { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .guide-step-title { font-weight: 700; font-size: 14.5px; margin-bottom: 6px; color: var(--text); }
+  .guide-step p { margin: 4px 0 8px; font-size: 13px; color: #3d3b35; }
+  .qr-wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 8px; }
+  .qr-box { background: #fff; padding: 10px; border: 1px solid var(--border); border-radius: 10px; width: 172px; height: 172px; display: flex; align-items: center; justify-content: center; }
+  .kv-grid { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; align-items: center; font-size: 13px; background: #f7f6f2; padding: 10px 12px; border-radius: 8px; margin-top: 8px; }
+  .kv-grid code { font-family: Consolas, monospace; font-weight: 600; color: #154c39; word-break: break-all; }
+  .btn-xs { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+  .check-list { display: grid; gap: 8px; margin-top: 12px; }
+  .check-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; border-radius: 9px; border: 1px solid var(--border);
+    background: #faf9f6; font-size: 13.5px; gap: 12px;
+  }
+  .tag-ok { color: #156d4f; font-weight: 700; white-space: nowrap; }
+  .tag-warn { color: #945d00; font-weight: 700; white-space: nowrap; }
+  .tag-err { color: #b42323; font-weight: 700; white-space: nowrap; }
+  .tips-list { margin: 0; padding-left: 18px; font-size: 13px; color: #3f3d37; }
+  .tips-list li { margin-bottom: 6px; }
+  #toast-box {
+    position: fixed; top: 18px; right: 18px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px; max-width: 420px;
+  }
+  .toast {
+    padding: 12px 16px; border-radius: 10px; color: #fff; font-size: 13.5px;
+    font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+  }
+  .toast.ok { background: #196b4f; }
+  .toast.err { background: #b82828; }
+  .spd-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  .spd-table th, .spd-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  .spd-table th { background: #f3f1ea; color: #3d3b36; font-weight: 700; font-size: 12.5px; }
+  .spd-table tr.cur-row { background: #eef7f2; }
+  .spd-bar-bg { width: 90px; height: 7px; background: #e6e3da; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .spd-bar-fill { height: 100%; background: var(--primary); border-radius: 4px; }
+  .tag-active { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #d1fae5; color: #065f46; margin-left: 6px; }
+  .tag-prof { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11.5px; background: #eef2ff; color: #1e40af; font-weight: 600; }
+  .rules-status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 0 0 12px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    border: 1px solid #cde3d9;
+    background: #f4fbf7;
+    font-size: 12.5px;
+    color: #214e3d;
+  }
+  .rules-status-bar.dirty {
+    border-color: var(--warn-border);
+    background: var(--warn-bg);
+    color: var(--warn-text);
+  }
+  .rules-jump-btn {
+    border: 1px solid currentColor;
+    background: #ffffff;
+    color: inherit;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+  .rules-jump-btn:hover { opacity: 0.85; }
+  .dns-card {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #faf9f5;
+  }
+  .dns-bench-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .dns-bench-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .dns-bench-item.ok { border-left: 3px solid var(--primary); }
+  .dns-bench-item.warn { border-left: 3px solid #d97706; }
+  .dns-bench-item.fail { border-left: 3px solid var(--err-text); background: var(--err-bg); }
+</style>
+</head>
+<body>
+<div id="toast-box"></div>
+<div class="container">
+  <header>
+    <div>
+      <h1>🏠 住宅IP配置工作台</h1>
+      <p class="subtitle">极简双层架构：<code>🏠住宅出口</code> 切换美/日落地 IP，底层跳板直接跟随你在 Clash <code>🔰 选择节点</code> 选的快节点</p>
+    </div>
+    <div class="badge-pill" id="live-pill">正在读取实况…</div>
+  </header>
+
+  <!-- 顶部秒切栏（含三档安全全局规避模式） -->
+  <div class="quick-switch-bar" style="flex-direction:column;align-items:stretch;gap:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-weight:700;font-size:14.5px;">⚡ 实况秒切当前住宅出口（0.1 秒直写内核 + 自动断开旧连接）</div>
+        <div style="font-size:12px;color:#b8ccc3;margin-top:2px;" id="relay-hint">正在读取内核跳板状态…</div>
+      </div>
+      <div class="qs-btns" id="qs-btns"></div>
+    </div>
+    <div id="mode-switch-row" style="border-top:1px solid rgba(255,255,255,0.14);padding-top:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div style="font-size:12.5px;color:#d6e6de;">
+        🛡️ <strong>安全全局规避档位</strong>（替代 Clash 原生 Global，防把 AI / X Money 踢回机房 IP）：
+      </div>
+      <div class="qs-btns" id="mode-btns"></div>
+    </div>
+  </div>
+
+  <!-- 左侧常驻目录栏 + 右侧模块工作区（默认分页免滚屏，支持一键全部展开） -->
+  <div class="workspace-shell">
+    <aside class="toc-sidebar" aria-label="工作台目录">
+      <div class="toc-head">
+        <span class="toc-head-title">📑 模块目录导航</span>
+        <span style="font-size:11.5px;color:var(--muted);" id="vm-hint-label">免滚屏</span>
+      </div>
+      <div class="view-mode-switch" role="tablist" aria-label="浏览视图切换">
+        <button type="button" class="vm-btn active" id="vm-paged" onclick="setViewMode('paged')">🗂️ 分页单看</button>
+        <button type="button" class="vm-btn" id="vm-all" onclick="setViewMode('all')">📜 全部展开</button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <button type="button" class="toc-item active" data-sec="sec-speed" onclick="selectSection('sec-speed')">
+          <span>⚡ 跳板测速与机场</span>
+          <span class="toc-badge" id="nav-badge-spd">扫描中</span>
+        </button>
+        <button type="button" class="toc-item" data-sec="sec-slots" onclick="selectSection('sec-slots')">
+          <span>① 住宅IP槽位</span>
+          <span class="toc-badge" id="nav-badge-slot">双槽位</span>
+        </button>
+        <button type="button" class="toc-item" data-sec="sec-rules" onclick="selectSection('sec-rules')">
+          <span>② 分流网站规则</span>
+          <span class="toc-badge" id="nav-badge-rule">预设</span>
+        </button>
+        <button type="button" class="toc-item" data-sec="sec-export" onclick="selectSection('sec-export')">
+          <span>③ 保存与手机端</span>
+          <span class="toc-badge" id="nav-badge-sync">三端</span>
+        </button>
+        <button type="button" class="toc-item" data-sec="sec-check" onclick="selectSection('sec-check')">
+          <span>④ 实况防漏总检</span>
+          <span class="toc-badge" id="nav-badge-check">待检</span>
+        </button>
+      </nav>
+      <div class="toc-quick-actions">
+        <button type="button" class="btn-primary" id="btn-side-apply" style="width:100%;font-size:12.5px;padding:8px 10px;" onclick="applyConfig('btn-side-apply')">🚀 保存并热重载 Clash</button>
+        <button type="button" class="btn-outline" id="btn-side-docx" style="width:100%;font-size:12.5px;padding:7px 10px;" onclick="openManualDirectly('btn-side-docx')">📖 打开 Word 图文教程</button>
+      </div>
+    </aside>
+
+    <main class="main-pane">
+      <!-- 模块 0：跳板真测速与全局跨机场选优 -->
+      <section class="step-card mod-section" id="sec-speed" style="border:1.5px solid #cbd5e1;">
+        <div class="step-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="step-num" style="background:#0f766e;">⚡</span>
+            <h2 class="step-title">跳板节点真实测速与全局跨机场对比（海外 4 线程真带宽 + 住宅连通双检）</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn-primary" id="btn-spd-active" onclick="runSpeedBenchmark('active', 'btn-spd-active')">🚀 仅测当前激活机场</button>
+            <button class="btn-outline" id="btn-spd-all" onclick="runSpeedBenchmark('all', 'btn-spd-all')">🌐 跨订阅全局对比（自动扫描全部机场）</button>
+            <button class="btn-outline" id="btn-refresh-profs" onclick="refreshProfilesList('btn-refresh-profs')" title="在 Clash Verge 导入新机场订阅后点此立即识别">🔄 刷新机场列表</button>
+          </div>
+        </div>
+        <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">
+          💡 <strong>是真正的全局自动对比</strong>：每次点击都会实时扫描 Clash Verge 已导入的<strong>全部机场订阅</strong>（无论现在几个、以后换哪家新机场，支持普通订阅与 <code>proxy-providers</code> 订阅，零硬编码）；按订阅均衡分配测速名额，扣除首包握手测出真实海外下载峰值，点右侧即可 <strong>0.1 秒切换跳板或跨机场无缝切换</strong>。
+        </p>
+        <div class="prof-bar" id="prof-bar">
+          <span style="color:var(--muted);font-weight:600;">📡 已自动识别 Clash 机场订阅：</span>
+          <span style="color:var(--muted);">正在读取 profiles.yaml…</span>
+        </div>
+        <details style="margin-top:8px;font-size:12.5px;color:#3d3b35;background:#faf9f5;border:1px solid var(--border);border-radius:9px;padding:8px 12px;">
+          <summary style="cursor:pointer;font-weight:700;color:var(--primary);">✈️ 以后换新机场 / 新增备选机场需要改什么？（点开看 3 句零改码衔接说明）</summary>
+          <ul style="margin:6px 0 2px;padding-left:18px;line-height:1.65;">
+            <li><strong>电脑 Clash Verge</strong>：只管在 Clash「订阅」里导入新机场链接，回到本页点 <strong>「🔄 刷新机场列表 → 🌐 跨订阅全局对比」</strong>，自动扫出新机场节点并实测真带宽；点新机场节点右侧「🌐 跨订阅切为此跳板」即自动完成切订阅 + 挂载美/日住宅双出口！</li>
+            <li><strong>iPhone 小火箭</strong>：方式一（<code>.module</code> 模块 + 扫码双住宅节点）与机场完全解耦，换新机场后只需把 <code>🏠住宅出口-勿选</code> 的「代理通过」改选为新机场快节点即可，二维码与模块永久不用重装；方式二（一体 <code>.conf</code>）会自动读取你当前激活的新机场重新合成。</li>
+            <li><strong>安卓 Bettbox</strong>：导入新机场订阅后，打开 Bettbox「配置 › 右上角 <code>&gt;_</code> 覆写脚本 › 右上角 <code>⚙️</code> 按配置指定脚本」，给新机场订阅下拉选上同一个 <code>homeport-bettbox</code> 即可直接复用！</li>
+          </ul>
+        </details>
+        <div id="spd-result-wrap" style="display:none;"></div>
+      </section>
+
+      <!-- Step 1: 双住宅出口槽位 -->
+      <section class="step-card mod-section hidden-in-paged" id="sec-slots">
+    <div class="step-head">
+      <span class="step-num">1</span>
+      <h2 class="step-title">配置住宅代理槽位（两个都勾上即可并存，无需删掉另一个）</h2>
+    </div>
+    <div class="slots-grid">
+      <div class="slot-box active" id="slot-box-0">
+        <div class="slot-top">
+          <label class="slot-enable">
+            <input type="checkbox" id="s0-enabled" checked onchange="syncSlotStyle(0)">
+            <span>启用 1 号出口</span>
+          </label>
+          <label style="font-size:12.5px;cursor:pointer;">
+            <input type="radio" name="active_slot" value="1" id="s0-active" checked> 热重载后默认用它
+          </label>
+          <input type="text" id="s0-label" value="🇺🇸 美国主力" style="width:120px;padding:4px 8px;font-size:12.5px;">
+        </div>
+        <div class="paste-row">
+          <input type="text" id="s0-paste" placeholder="整串快粘：IP:端口:用户名:密码 或 user:pass@ip:port">
+          <button class="btn-outline" id="btn-parse-0" onclick="parseSlot(0)">拆分</button>
+        </div>
+        <div class="field-grid">
+          <div><span class="field-label">地址 (Host / IP)</span><input type="text" id="s0-server"></div>
+          <div><span class="field-label">端口 (Port)</span><input type="number" id="s0-port"></div>
+        </div>
+        <div class="field-grid">
+          <div><span class="field-label">用户名</span><input type="text" id="s0-user"></div>
+          <div><span class="field-label">密码</span><input type="password" id="s0-pass"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
+          <select id="s0-type" style="width:130px;">
+            <option value="socks5">SOCKS5（推荐）</option>
+            <option value="http">HTTP</option>
+          </select>
+          <button class="btn-outline" id="btn-audit-0" onclick="auditSlot(0)">⚡ 5秒质量与延迟体检</button>
+        </div>
+        <div class="audit-panel" id="audit-0"></div>
+      </div>
+
+      <div class="slot-box active" id="slot-box-1">
+        <div class="slot-top">
+          <label class="slot-enable">
+            <input type="checkbox" id="s1-enabled" checked onchange="syncSlotStyle(1)">
+            <span>启用 2 号出口</span>
+          </label>
+          <label style="font-size:12.5px;cursor:pointer;">
+            <input type="radio" name="active_slot" value="2" id="s1-active"> 热重载后默认用它
+          </label>
+          <input type="text" id="s1-label" value="🇯🇵 日本出口" style="width:120px;padding:4px 8px;font-size:12.5px;">
+        </div>
+        <div class="paste-row">
+          <input type="text" id="s1-paste" placeholder="换日本新 IP 后粘到这里自动拆分">
+          <button class="btn-outline" id="btn-parse-1" onclick="parseSlot(1)">拆分</button>
+        </div>
+        <div class="field-grid">
+          <div><span class="field-label">地址 (Host / IP)</span><input type="text" id="s1-server"></div>
+          <div><span class="field-label">端口 (Port)</span><input type="number" id="s1-port"></div>
+        </div>
+        <div class="field-grid">
+          <div><span class="field-label">用户名</span><input type="text" id="s1-user"></div>
+          <div><span class="field-label">密码</span><input type="password" id="s1-pass"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
+          <select id="s1-type" style="width:130px;">
+            <option value="socks5">SOCKS5（推荐）</option>
+            <option value="http">HTTP</option>
+          </select>
+          <button class="btn-outline" id="btn-audit-1" onclick="auditSlot(1)">⚡ 5秒质量与延迟体检</button>
+        </div>
+        <div class="audit-panel" id="audit-1"></div>
+      </div>
+    </div>
+
+    <div class="history-bar">
+      <span style="color:var(--muted);font-weight:600;">历史已验证通过的好 IP（点一下自动填入美/日对应槽位）：</span>
+      <div class="hist-chips" id="history-chips"></div>
+    </div>
+  </section>
+
+      <!-- Step 2 -->
+      <section class="step-card mod-section hidden-in-paged" id="sec-rules">
+        <div class="step-head" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="step-num">2</span>
+            <h2 class="step-title">选择走住宅出口的网站与本机防自锁保护</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="btn-primary" id="btn-refresh-rules" onclick="applyRulesFast('btn-refresh-rules')" title="0.3 秒免预检热重载分流规则，并自动断开旧连接（例如临时取消勾选 Google 改走台湾/香港节点避开谷歌扫码认证）">🔄 刷新分流规则并立即生效</button>
+          </div>
+        </div>
+        <div class="rules-status-bar" id="rules-status-bar">
+          <span id="rules-route-summary">正在读取分流规则实况…</span>
+        </div>
+    <div class="preset-grid">
+      <label class="preset-item">
+        <input type="checkbox" id="p-google" checked>
+        <div><strong>Google 全家桶</strong><span>账号、Gmail、Gemini 网页、AI Studio（取消勾选并点右上角刷新＝临时改走台湾/香港等机场节点避扫码；不含 YouTube 省流量）</span></div>
+      </label>
+      <label class="preset-item">
+        <input type="checkbox" id="p-claude" checked>
+        <div><strong>Claude / Anthropic</strong><span>claude.ai、API 及自动屏蔽 IPv6 防 502</span></div>
+      </label>
+      <label class="preset-item">
+        <input type="checkbox" id="p-openai" checked>
+        <div><strong>ChatGPT / OpenAI / Sora</strong><span>chatgpt.com、openai.com、sora.com</span></div>
+      </label>
+      <label class="preset-item">
+        <input type="checkbox" id="p-twitter" checked>
+        <div><strong>X (推特) / X Money / Grok</strong><span>x.com、money.x.com、twitter.com、grok.com、x.ai（破除 X Money VPN 拦截）</span></div>
+      </label>
+      <label class="preset-item">
+        <input type="checkbox" id="p-stripe" checked>
+        <div><strong>Stripe 支付 / 人机验证</strong><span>绑卡付款、Cloudflare / hCaptcha 与风控遥测</span></div>
+      </label>
+      <label class="preset-item">
+        <input type="checkbox" id="p-ipcheck" checked>
+        <div><strong>IP 质量检测站全套接口</strong><span>ping0.cc、ipfinal.com、ipx.al、ip.sb、ipify、scamalytics 等</span></div>
+      </label>
+      <label class="preset-item" style="border-color:#9ecbb9;background:#f4fbf7;">
+        <input type="checkbox" id="p-exempt-ag">
+        <div><strong>🛡️ Antigravity 走机场直跳豁免（可选）</strong><span>默认不勾＝反重力始终走主力住宅（即使取消勾选 Google 全家桶切港/台节点也不断连）；仅换 IP 急救时勾上</span></div>
+      </label>
+    </div>
+    <div style="margin-top:12px;">
+      <label class="field-label" for="custom-domains">➕ <strong>自定义追加走住宅出口的网址 / 域名</strong>（一行一个，直接粘贴完整网址如 <code>https://ipfinal.com/xxx</code> 也会自动提取根域名）：</label>
+      <textarea id="custom-domains" rows="2" placeholder="例如：ipfinal.com&#10;mercari.com" style="font-family:Consolas,monospace;font-size:13px;"></textarea>
+    </div>
+
+    <div class="dns-card" id="dns-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:13.5px;font-weight:700;color:var(--text);">🌐 DNS 解析方案切换（零国内泄露 · 0.3 秒即时热重载）</div>
+        <button type="button" class="btn-outline" id="btn-dns-bench" style="padding:5px 11px;font-size:12px;" onclick="runDnsBenchmark('btn-dns-bench')">⚡ 1秒实测各家 DNS 延迟</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px;">
+        <select id="dns-profile-select" style="flex:1;min-width:220px;font-weight:600;">
+          <option value="dual_doh">阿里 + 腾讯双加密 DoH（默认双活）</option>
+          <option value="tencent_only">纯腾讯 DNSPod DoH（彻底避开阿里云）</option>
+          <option value="fast_udp_cn">国内极速 UDP 腾讯+百度（校园网防卡顿）</option>
+          <option value="google_stable">海外仅 Google DoH（避开 CF 抖动 + 腾讯优先）</option>
+        </select>
+        <button type="button" class="btn-primary" id="btn-apply-dns" style="padding:7px 13px;font-size:12.5px;white-space:nowrap;" onclick="applyRulesFast('btn-apply-dns')">🔄 切换并立即生效</button>
+      </div>
+      <div id="dns-profile-desc" style="margin-top:6px;font-size:12px;color:var(--muted);"></div>
+      <div id="dns-bench-result" style="display:none;margin-top:10px;"></div>
+    </div>
+  </section>
+
+      <!-- Step 3 -->
+      <section class="step-card mod-section hidden-in-paged" id="sec-export">
+        <div class="step-head">
+          <span class="step-num">3</span>
+          <h2 class="step-title">保存并强制覆盖热重载到 Clash Verge Rev（兼手机端导出）</h2>
+        </div>
+        <div class="action-bar">
+          <button class="btn-primary btn-lg" id="btn-apply" onclick="applyConfig('btn-apply')">🚀 预检并强制覆盖热重载到 Clash（自动同步手机文件）</button>
+          <button class="btn-danger btn-lg" id="btn-restore-main" onclick="restoreOriginal('btn-restore-main')">🛟 一键恢复如初（退回纯机场原貌）</button>
+          <button class="btn-outline" id="btn-gen-export" onclick="refreshExports()">📄 展开手机端同步面板（Bettbox / 小火箭）</button>
+          <button class="btn-outline" id="btn-open-docx" onclick="openManualDirectly('btn-open-docx')">📖 直接打开完整图文教程（含二维码 Word）</button>
+          <button class="btn-outline" id="btn-sync-bundle" onclick="syncBundleToDisk()">🔄 一键同步四件套到订阅优惠目录</button>
+        </div>
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">
+          💡 已去掉多余的「住宅中转」组！底层跳板自动跟随你当前机场主选择组（如 <code>🔰 选择节点</code> / <code>🚀 节点选择</code> / <code>Proxy</code>）里选的快节点，<strong>以后换任何新机场都自动适配</strong>。
+        </p>
+    <div id="export-area" style="display:none;">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('sr', this)">📱 iPhone / iPad 小火箭 Shadowrocket（一步步照点）</button>
+        <button class="tab-btn" onclick="switchTab('flclash', this)">🤖 安卓 Bettbox / FlClash（一步步照点）</button>
+        <button class="tab-btn" onclick="switchTab('verge', this)">💻 Windows / Mac Clash Verge Rev</button>
+      </div>
+
+      <!-- 面板 1: iPhone 小火箭 -->
+      <div class="exp-panel active" id="panel-sr">
+        <div class="guide-warn">
+          ⚠️ <strong>和原有订阅分流共存铁律：</strong>手机原有的机场订阅配置保持原样不动！全程<strong>不要</strong>在小火箭首页直接点选 <code>🏠住宅出口-勿选</code>（首页一直保持选你平时的普通节点，规则会自动在后台把高敏网站送进住宅 IP）。
+        </div>
+        <ol class="guide-steps">
+          <li class="guide-step">
+            <div class="guide-step-title">第 ① 步：导入分流规则配置或 .module 模块（自动叠在原规则最前面）</div>
+            <p>推荐直接下载下方一体化 <code>.conf</code> 配置发到手机用小火箭打开启用，或复制/下载纯本地生成的 <code>.module</code> 模块规则粘贴进小火箭模块编辑器：</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn-primary" onclick="downloadFile('residential_full_rules.conf', srState.fullConf)">⭐ 一键下载 完整分流 .conf（自动适配当前订阅）</button>
+              <button class="btn-outline" id="btn-copy-sr-modtxt" onclick="copyTextValue(srState.modText, 'btn-copy-sr-modtxt', '已复制全量模块规则，去小火箭模块编辑页粘贴保存')">📋 复制全量 .module 规则</button>
+              <button class="btn-outline" onclick="downloadFile('residential-workbench.module', srState.modText)">💾 下载 .module 模块文件</button>
+            </div>
+            <details style="margin-top:8px;font-size:12.5px;color:var(--muted);">
+              <summary style="cursor:pointer;">展开查看全量 .module 规则原文</summary>
+              <textarea class="code-box" id="sr-mod-preview" style="margin-top:6px;height:120px;" readonly></textarea>
+            </details>
+          </li>
+
+          <li class="guide-step">
+            <div class="guide-step-title">第 ② 步：扫码或复制添加美 / 日双住宅节点（小火箭专用 <code>socks://</code> 协议）</div>
+            <p>打开小火箭 <strong>首页左上角「扫一扫」图标</strong> 分别扫下面两个二维码，即可把<strong>主力</strong>和<strong>备用</strong>住宅节点加进「本地节点」（也可点对应按钮只复制纯链接）：</p>
+            <div id="sr-nodes-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:8px;"></div>
+            <details style="margin-top:10px;font-size:13px;">
+              <summary style="cursor:pointer;font-weight:600;color:var(--primary);">方法 C（兜底 · 手动填写的 5 项参数）</summary>
+              <div class="kv-grid" id="sr-manual-grid"></div>
+            </details>
+          </li>
+
+          <li class="guide-step">
+            <div class="guide-step-title">第 ③ 步：挂上手机里现有的上游跳板（必做！否则直连海外住宅会超时）</div>
+            <p>在小火箭首页节点列表找到刚加进来的 <strong><code>🏠住宅出口-勿选</code></strong> → 点它最右边的 <strong><code>ⓘ</code></strong> → 点 <strong><code>代理通过</code></strong> → 选中你当前订阅里稳定的低延迟快节点 → 右上角 <strong>保存</strong>。<br><span style="color:var(--warn-text);">（若加完发现橙色选中圆点跳到了 <code>🏠住宅出口-勿选</code> 上，立刻点回你平时的普通节点！）</span></p>
+          </li>
+
+          <li class="guide-step">
+            <div class="guide-step-title">第 ④ 步：选「配置」模式并验证出口 IP</div>
+            <p>小火箭首页 <strong>全局路由</strong> 选 <strong>配置</strong> → 打开顶部开关连接 → 手机浏览器打开 <code>https://api4.ipify.org</code> 或 <code>https://ipinfo.io/ip</code>，看到你配置的住宅 IP（如 <code>203.0.113.10</code>）即成功！国内网站仍保持原直连分流。</p>
+          </li>
+        </ol>
+      </div>
+
+      <!-- 面板 2: 安卓 Bettbox / FlClash -->
+      <div class="exp-panel" id="panel-flclash">
+        <div class="guide-warn">
+          ⚠️ <strong>Bettbox 防走错门提醒：</strong>不要点订阅右侧 <code>⋮ › 覆写</code>（那个「附加到原始规则」页面只能加单行文本规则，挂不了住宅节点）！<strong>Bettbox 真正的脚本入口在底部「配置」页右上角的 <code>&gt;_</code> 终端图标（覆写脚本）</strong>；且脚本已内置住宅 SOCKS5 节点与跳板链路，<strong>安卓端无需额外扫二维码</strong>。
+        </div>
+        <ol class="guide-steps" style="margin-bottom:12px;">
+          <li class="guide-step">
+            <div class="guide-step-title">安卓 Bettbox 专属 4 步导入流程（推荐发 .js 文件导入）</div>
+            <p>
+              ① 点下方 <strong>「下载 homeport-bettbox.js 文件」</strong> 发到手机保存（或复制纯 JS 脚本） →<br>
+              ② 打开 Bettbox 底部 <strong>配置</strong> → 点<strong>右上角第一个 <code>&gt;_</code> 终端图标（覆写脚本）</strong> → 点右下角 <strong>＋</strong> → 选 <strong>通过文件导入</strong> 选中 <code>homeport-bettbox.js</code>（若选「通过代码导入」，顶部标题填 <code>residential</code> 粘贴后点右上角保存） →<br>
+              ③ 仍在「覆写脚本」页，点<strong>右上角 <code>⚙️</code> 齿轮图标（按配置指定脚本）</strong> → 找到你的上游订阅，右侧下拉框选为 <strong><code>homeport-bettbox</code></strong>（卡片出现「当前使用」即绑好；<strong>以后更新脚本直接点该卡片右侧 <code>⋮ › 编辑</code> 覆盖保存即可，无需重复新建</strong>） →<br>
+              ④ 切到底部 <strong>代理</strong> 页：顶部已自动出现 <strong><code>🏠住宅出口</code></strong>（可随时切换多槽位），确认下方主选择组手动点选在稳定低延迟节点，点右下角重连开关即可！
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn-primary" onclick="downloadFile('homeport-bettbox.js', cachedExports.flclash)">💾 下载 homeport-bettbox.js 文件（推荐发微信导入）</button>
+              <button class="btn-outline" id="btn-copy-fl" onclick="copyTextValue(cachedExports.flclash, 'btn-copy-fl', '已复制纯 Bettbox / FlClash 覆写脚本')">📋 复制纯 JS 覆写脚本</button>
+            </div>
+          </li>
+          <li class="guide-step">
+            <div class="guide-step-title">附：原版 FlClash（≥ 0.8.85）导入流程</div>
+            <p>① 复制上方纯 JS 脚本 → ② 打开 FlClash <strong>工具 › 进阶配置 › 脚本 › ＋</strong> 命名为 <code>homeport</code> 保存 → ③ 进 <strong>配置 › 点订阅右侧 ⋮ › 覆写</strong>，模式选 <strong>脚本</strong> 并勾选 <code>homeport</code> → ④ 回仪表盘重连即可。</p>
+          </li>
+        </ol>
+        <textarea class="code-box" id="flclash-box" readonly></textarea>
+      </div>
+
+      <!-- 面板 3: Windows/Mac Clash Verge Rev -->
+      <div class="exp-panel" id="panel-verge">
+        <p style="margin:0 0 8px;font-size:13px;color:var(--muted);">本机已通过左侧「🚀 预检并强制覆盖热重载到 Clash」自动写入；若你有另一台 Mac / Windows 电脑装了 Clash Verge Rev，复制下方脚本粘入其全局扩展脚本 <code>Script.js</code> 即可：</p>
+        <textarea class="code-box" id="verge-box" readonly></textarea>
+        <div style="margin-top:8px;display:flex;gap:8px;">
+          <button class="btn-primary" id="btn-copy-verge" onclick="copyTextValue(cachedExports.verge, 'btn-copy-verge', '已复制 Clash Verge Rev 脚本')">📋 复制 Clash Verge Rev 脚本</button>
+          <button class="btn-outline" onclick="downloadFile('Script.js', cachedExports.verge)">💾 下载 Script.js</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+      <!-- Step 4 -->
+      <section class="step-card mod-section hidden-in-paged" id="sec-check">
+        <div class="step-head" style="justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="step-num">4</span>
+            <h2 class="step-title">本机实况防漏与连通性总检</h2>
+          </div>
+          <button class="btn-outline" id="btn-live-check" onclick="runLiveCheck(true)">🔄 重新检测实况</button>
+        </div>
+        <div class="check-list" id="live-check-list"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script id="qr-lib">
+var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();
+</script>
+<script>
+let cachedExports = { verge: "", flclash: "" };
+let srState = { modUrl: "", modText: "", nodeUri: "", manual: null };
+let currentTab = "sr";
+let viewMode = "paged";
+let currentSection = "sec-speed";
+let detectedProfiles = [];
+let speedFilterUid = "ALL";
+let speedTableCollapsed = false;
+let latestLiveGroup = null;
+let savedRulesSignature = "";
+const DNS_PROFILE_META = {
+  dual_doh: {
+    label: "阿里 + 腾讯双加密 DoH（默认双活）",
+    desc: "国内 223.5.5.5 + 1.12.12.12 并发竞速（一家波动另一家自动兜底），海外 Google 8.8.8.8 + CF 1.1.1.1",
+  },
+  tencent_only: {
+    label: "纯腾讯 DNSPod DoH（彻底避开阿里云）",
+    desc: "国内 1.12.12.12 + 120.53.53.53 加密 DoH（完全不走阿里云 DNS），海外 Google 8.8.8.8 + CF 1.1.1.1",
+  },
+  fast_udp_cn: {
+    label: "国内极速 UDP 腾讯+百度（校园网防卡顿）",
+    desc: "国内直连走 119.29.29.29 + 180.76.76.76 低延迟 UDP（~40ms，校园网对 443 DoH 限流时最快），海外仍加密",
+  },
+  google_stable: {
+    label: "海外仅 Google DoH（避开 CF 抖动 + 腾讯优先）",
+    desc: "国内腾讯 1.12.12.12 优先 + 阿里兜底，海外仅走 Google 8.8.8.8 DoH（剔除高抖动 Cloudflare 1.1.1.1）",
+  },
+};
+
+function getSelectedDnsProfile() {
+  const el = document.getElementById("dns-profile-select");
+  return (el && el.value) ? el.value : "dual_doh";
+}
+
+function renderDnsProfileDesc() {
+  const descEl = document.getElementById("dns-profile-desc");
+  if (!descEl) return;
+  const key = getSelectedDnsProfile();
+  const meta = DNS_PROFILE_META[key] || DNS_PROFILE_META.dual_doh;
+  descEl.textContent = meta.desc;
+}
+
+function normalizeRulesDomainLines(raw) {
+  const arr = Array.isArray(raw) ? raw : String(raw || "").split(/\r?\n/);
+  return arr.map((x) => String(x || "").trim().toLowerCase()).filter(Boolean);
+}
+
+function computeRulesSignature(presetsObj, exemptAg, customDomainsVal, dnsProfileVal) {
+  const p = presetsObj || {};
+  return JSON.stringify({
+    google: p.google !== false,
+    claude: p.claude !== false,
+    openai: p.openai !== false,
+    twitter: p.twitter !== false,
+    stripe: p.stripe !== false,
+    ipcheck: p.ipcheck !== false,
+    exempt_antigravity: !!exemptAg,
+    custom_domains: normalizeRulesDomainLines(customDomainsVal),
+    dns_profile: dnsProfileVal || "dual_doh",
+  });
+}
+
+function renderRulesStatusBar() {
+  renderDnsProfileDesc();
+  const bar = document.getElementById("rules-status-bar");
+  const summary = document.getElementById("rules-route-summary");
+  if (!bar || !summary) return;
+  const presets = collectPresets();
+  const exemptAg = document.getElementById("p-exempt-ag").checked;
+  const customDomains = document.getElementById("custom-domains").value;
+  const dnsProfile = getSelectedDnsProfile();
+  const curSig = computeRulesSignature(presets, exemptAg, customDomains, dnsProfile);
+  const isDirty = !!savedRulesSignature && curSig !== savedRulesSignature;
+
+  bar.classList.toggle("dirty", isDirty);
+  const exitNow = (latestLiveGroup && latestLiveGroup.exit_now) || "主力住宅出口";
+  const mainNow = (latestLiveGroup && latestLiveGroup.main_now) || "当前机场主节点";
+  const actProf = (detectedProfiles || []).find((p) => p.is_active);
+  const profPrefix = actProf ? `${actProf.display_name} · ` : "";
+
+  let routeHtml = "";
+  if (presets.google) {
+    routeHtml = `Google 全家桶 → <strong>${escapeHtml(exitNow)}</strong>（住宅出口）`;
+  } else {
+    const looksHkTw = /(港|香港|HK|台|台湾|台灣|TW|Taiwan|Hong)/i.test(mainNow);
+    const agNote = exemptAg ? "Antigravity 同步走机场" : "Antigravity 仍锁住宅防断连";
+    const tipBtn = looksHkTw
+      ? ""
+      : `<button type="button" class="rules-jump-btn" onclick="selectSection('sec-speed')">⚡ 当前非港/台节点，去切换跳板</button>`;
+    routeHtml = `Google 全家桶 → <strong>普通机场（${escapeHtml(profPrefix + mainNow)}）</strong> · ${agNote}${tipBtn}`;
+  }
+
+  const prefixHtml = isDirty
+    ? `⚠️ <strong>有未生效改动</strong>，点右上角「🔄 刷新分流规则并立即生效」0.3 秒热重载并断开旧连接 ｜ `
+    : `✅ <strong>分流规则已生效</strong>（改勾选后点右上角即可 0.3 秒刷新并断开旧连接） ｜ `;
+  summary.innerHTML = prefixHtml + routeHtml;
+}
+
+function setViewMode(mode) {
+  viewMode = mode === "all" ? "all" : "paged";
+  try { localStorage.setItem("homeport_view_mode", viewMode); } catch (_e) {}
+  document.getElementById("vm-paged").classList.toggle("active", viewMode === "paged");
+  document.getElementById("vm-all").classList.toggle("active", viewMode === "all");
+  const hint = document.getElementById("vm-hint-label");
+  if (hint) hint.textContent = viewMode === "paged" ? "免滚屏" : "同屏全览";
+  document.querySelectorAll(".mod-section").forEach((sec) => {
+    if (viewMode === "all") {
+      sec.classList.remove("hidden-in-paged");
+    } else {
+      sec.classList.toggle("hidden-in-paged", sec.id !== currentSection);
+    }
+  });
+}
+
+function selectSection(secId) {
+  currentSection = secId;
+  document.querySelectorAll("#toc-nav .toc-item").forEach((b) => {
+    b.classList.toggle("active", b.getAttribute("data-sec") === secId);
+  });
+  if (viewMode === "paged") {
+    document.querySelectorAll(".mod-section").forEach((sec) => {
+      sec.classList.toggle("hidden-in-paged", sec.id !== secId);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    const el = document.getElementById(secId);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function updateConfigTocBadges() {
+  const slots = collectSlots();
+  const enCnt = slots.filter((s) => s.enabled && s.server).length;
+  const slotBadge = document.getElementById("nav-badge-slot");
+  if (slotBadge) slotBadge.textContent = `${enCnt} 槽启用`;
+
+  const p = collectPresets();
+  const pCnt = Object.values(p).filter(Boolean).length;
+  const customCnt = (document.getElementById("custom-domains").value || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean).length;
+  const ruleBadge = document.getElementById("nav-badge-rule");
+  if (ruleBadge) ruleBadge.textContent = customCnt > 0 ? `${pCnt}+${customCnt}域` : `${pCnt} 预设`;
+  renderRulesStatusBar();
+}
+
+function renderProfilesBar(profiles) {
+  detectedProfiles = Array.isArray(profiles) ? profiles : [];
+  const spdBadge = document.getElementById("nav-badge-spd");
+  if (spdBadge) spdBadge.textContent = `${detectedProfiles.length} 订阅`;
+
+  const actProf = detectedProfiles.find((p) => p.is_active) || detectedProfiles[0];
+  const btnAct = document.getElementById("btn-spd-active");
+  if (btnAct) {
+    btnAct.textContent = actProf
+      ? `🚀 仅测当前机场（${actProf.display_name}）`
+      : "🚀 仅测当前激活机场";
+  }
+  const btnAll = document.getElementById("btn-spd-all");
+  if (btnAll) {
+    if (detectedProfiles.length >= 2) {
+      const namesPreview = detectedProfiles.slice(0, 3).map((p) => p.display_name).join(" + ") + (detectedProfiles.length > 3 ? "…" : "");
+      btnAll.textContent = `🌐 跨订阅全局对比（全扫 ${detectedProfiles.length} 个机场：${namesPreview}）`;
+    } else {
+      btnAll.textContent = `🌐 跨订阅全局对比（自动扫描全部机场）`;
+    }
+  }
+
+  const bar = document.getElementById("prof-bar");
+  if (!bar) return;
+  if (!detectedProfiles.length) {
+    bar.innerHTML = '<span style="color:var(--warn-text);">⚠️ 未检测到有效机场订阅，请先在 Clash Verge 导入机场订阅后点右上角「🔄 刷新机场列表」</span>';
+    return;
+  }
+  const chipsHtml = detectedProfiles.map((p, idx) => {
+    const btnId = `btn-spd-uid-${idx}`;
+    return `<span class="prof-chip ${p.is_active ? 'is-cur' : ''}">
+      <span>${p.is_active ? '● 当前激活：' : ''}${escapeHtml(p.display_name)}</span>
+      <span style="color:var(--muted);font-weight:500;">(${p.node_count}节点)</span>
+      <button type="button" class="btn-outline btn-xs" id="${btnId}" style="padding:1px 7px;font-size:11px;border-radius:99px;" onclick="runSpeedBenchmark('uid:${escapeHtml(p.uid)}', '${btnId}')">单测</button>
+    </span>`;
+  }).join("");
+  bar.innerHTML = `<span style="color:var(--muted);font-weight:600;">📡 Clash 已装机场 (${detectedProfiles.length})：</span>${chipsHtml}`;
+  renderRulesStatusBar();
+}
+
+async function refreshProfilesList(btnId) {
+  await withButtonState(btnId || "btn-refresh-profs", "扫描订阅中…", async () => {
+    const resp = await fetch("/api/profiles");
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || "读取订阅列表失败");
+    renderProfilesBar(data.profiles || []);
+    const names = (data.profiles || []).map((p) => p.display_name).join("、") || "无";
+    showToast(`已动态识别 ${data.profiles.length} 个机场订阅：${names}`);
+  });
+}
+
+function showToast(msg, ok = true) {
+  const box = document.getElementById("toast-box");
+  const el = document.createElement("div");
+  el.className = "toast " + (ok ? "ok" : "err");
+  el.textContent = (ok ? "✅ " : "❌ ") + msg;
+  box.appendChild(el);
+  setTimeout(() => { el.remove(); }, 4600);
+}
+
+async function withButtonState(btnOrId, busyText, fn) {
+  const btn = typeof btnOrId === "string" ? document.getElementById(btnOrId) : btnOrId;
+  const orig = btn ? btn.innerHTML : "";
+  if (btn) { btn.disabled = true; btn.textContent = busyText; }
+  try {
+    await fn();
+  } catch (err) {
+    showToast(err && err.message ? err.message : String(err), false);
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+  }
+}
+
+function syncSlotStyle(idx) {
+  const on = document.getElementById(`s${idx}-enabled`).checked;
+  document.getElementById(`slot-box-${idx}`).classList.toggle("active", on);
+}
+
+function collectSlots() {
+  return [0, 1].map((i) => ({
+    id: `slot${i + 1}`,
+    enabled: document.getElementById(`s${i}-enabled`).checked,
+    label: document.getElementById(`s${i}-label`).value.trim() || (i === 0 ? "🇺🇸 美国主力" : "🇯🇵 日本出口"),
+    server: document.getElementById(`s${i}-server`).value.trim(),
+    port: parseInt(document.getElementById(`s${i}-port`).value || "0", 10),
+    username: document.getElementById(`s${i}-user`).value.trim(),
+    password: document.getElementById(`s${i}-pass`).value.trim(),
+    type: document.getElementById(`s${i}-type`).value,
+  }));
+}
+
+function collectPresets() {
+  return {
+    google: document.getElementById("p-google").checked,
+    claude: document.getElementById("p-claude").checked,
+    openai: document.getElementById("p-openai").checked,
+    twitter: document.getElementById("p-twitter").checked,
+    stripe: document.getElementById("p-stripe").checked,
+    ipcheck: document.getElementById("p-ipcheck").checked,
+  };
+}
+
+function getActiveSlotRadio() {
+  const r = document.querySelector('input[name="active_slot"]:checked');
+  return r ? parseInt(r.value, 10) : 1;
+}
+
+function fillSlot(idx, data) {
+  if (data.enabled !== undefined) document.getElementById(`s${idx}-enabled`).checked = !!data.enabled;
+  if (data.label) document.getElementById(`s${idx}-label`).value = data.label;
+  if (data.server !== undefined) document.getElementById(`s${idx}-server`).value = data.server || "";
+  if (data.port !== undefined) document.getElementById(`s${idx}-port`).value = data.port || "";
+  if (data.username !== undefined) document.getElementById(`s${idx}-user`).value = data.username || "";
+  if (data.password !== undefined) document.getElementById(`s${idx}-pass`).value = data.password || "";
+  if (data.type) document.getElementById(`s${idx}-type`).value = data.type;
+  syncSlotStyle(idx);
+}
+
+const ROUTING_MODE_DEFS = [
+  { key: "smart", label: "🧭 智能分流（日常默认）", desc: "国内直连 + 普通外网走机场 + 高敏 AI/X 锁住宅" },
+  { key: "global_proxy", label: "🌐 全局机场兜底（AI仍锁住宅）", desc: "规避国内直连阻断：除局域网外全走机场，且 AI/X 依然锁死走住宅 IP" },
+  { key: "global_residential", label: "🏠 全局纯住宅穿透（整机走家宽）", desc: "严风控站穿透：整台电脑 100% 全部流量走住宅家宽 IP" },
+];
+
+function renderModeButtons(activeMode, takeoverActive) {
+  const row = document.getElementById("mode-switch-row");
+  const mwrap = document.getElementById("mode-btns");
+  if (!row || !mwrap) return;
+  if (!takeoverActive) {
+    row.style.display = "none";
+    return;
+  }
+  row.style.display = "flex";
+  mwrap.innerHTML = "";
+  const cur = activeMode || "smart";
+  ROUTING_MODE_DEFS.forEach((m) => {
+    const b = document.createElement("button");
+    b.id = `btn-rmode-${m.key}`;
+    b.className = "qs-btn" + (m.key === cur ? " current" : "");
+    b.title = m.desc;
+    b.textContent = (m.key === cur ? "● " : "") + m.label;
+    b.onclick = () => switchRoutingMode(m.key, m.label, b);
+    mwrap.appendChild(b);
+  });
+}
+
+async function switchRoutingMode(modeKey, modeLabel, btnEl) {
+  let okDone = false;
+  await withButtonState(btnEl, "切换模式中…", async () => {
+    const resp = await fetch("/api/switch-mode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: modeKey }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || "切换模式失败");
+    renderQuickSwitch(data.result.live);
+    showToast(`已切换至「${modeLabel}」（旧连接已刷新，住宅保护在线）`);
+    okDone = true;
+  });
+  if (okDone) void runLiveCheck(false);
+}
+
+function renderQuickSwitch(liveGroup) {
+  latestLiveGroup = liveGroup || null;
+  const wrap = document.getElementById("qs-btns");
+  const hint = document.getElementById("relay-hint");
+  wrap.innerHTML = "";
+  if (!liveGroup || !(liveGroup.exit_all || []).length) {
+    hint.textContent = `🛟 当前处于「纯机场原貌」（住宅接管已卸载，已存 IP 均保留） · 机场主组（${(liveGroup && liveGroup.main_group) || "默认"}）：${(liveGroup && liveGroup.main_now) || "未知"}`;
+    const btnReEnable = document.createElement("button");
+    btnReEnable.className = "qs-btn current";
+    btnReEnable.id = "btn-qs-reenable";
+    btnReEnable.textContent = "🚀 重新启用住宅接管";
+    btnReEnable.onclick = () => applyConfig();
+    wrap.appendChild(btnReEnable);
+    renderModeButtons("smart", false);
+    renderRulesStatusBar();
+    return;
+  }
+  renderModeButtons(liveGroup.routing_mode || "smart", true);
+  hint.textContent = `当前底层跳板（${liveGroup.main_group || "主选择组"}）：${liveGroup.main_now || "未知"}`;
+  liveGroup.exit_all.forEach((name) => {
+    const b = document.createElement("button");
+    b.className = "qs-btn" + (name === liveGroup.exit_now ? " current" : "");
+    b.textContent = (name === liveGroup.exit_now ? "● " : "") + name;
+    b.onclick = () => switchLiveExit(name, b);
+    wrap.appendChild(b);
+  });
+  const btnRescue = document.createElement("button");
+  btnRescue.className = "qs-btn danger";
+  btnRescue.id = "btn-qs-restore";
+  btnRescue.textContent = "🛟 一键恢复如初";
+  btnRescue.onclick = () => restoreOriginal(btnRescue);
+  wrap.appendChild(btnRescue);
+  renderRulesStatusBar();
+}
+
+async function restoreOriginal(btnOrId) {
+  await withButtonState(btnOrId || "btn-restore-main", "正在恢复纯机场原貌…", async () => {
+    const resp = await fetch("/api/restore", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "恢复失败");
+    renderQuickSwitch(data.result.live_group);
+    showToast(`已恢复纯机场原貌（订阅：${data.result.active_profile}），住宅节点与覆写规则已彻底卸载，已存 IP 均安全保留`);
+    await runLiveCheck(false);
+  });
+}
+
+async function switchLiveExit(targetName, btnEl) {
+  let okDone = false;
+  await withButtonState(btnEl, "切换中…", async () => {
+    const resp = await fetch("/api/switch-exit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target: targetName }),
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "切换失败");
+    renderQuickSwitch(data.live);
+    showToast(`已秒切至：${data.switched_to}`);
+    okDone = true;
+  });
+  if (okDone) void runLiveCheck(false);
+}
+
+function renderHistory(list) {
+  const wrap = document.getElementById("history-chips");
+  wrap.innerHTML = "";
+  if (!(list || []).length) {
+    wrap.innerHTML = '<span style="color:var(--muted)">暂无记录</span>';
+    return;
+  }
+  list.forEach((h) => {
+    const chip = document.createElement("div");
+    chip.className = "hist-chip";
+    chip.textContent = `${h.label || "住宅"} · ${h.server}:${h.port}`;
+    chip.onclick = () => {
+      const targetSlot = (h.label && h.label.includes("日本")) ? 1 : 0;
+      fillSlot(targetSlot, { ...h, enabled: true });
+      showToast(`已填入 ${targetSlot + 1} 号槽位 (${h.server}:${h.port})`);
+    };
+    wrap.appendChild(chip);
+  });
+}
+
+async function parseSlot(idx) {
+  await withButtonState(`btn-parse-${idx}`, "拆分中…", async () => {
+    const raw = document.getElementById(`s${idx}-paste`).value.trim();
+    const resp = await fetch("/api/parse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ raw }),
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "解析失败");
+    fillSlot(idx, { ...data.parsed, enabled: true });
+    showToast(`已拆分填入 ${idx + 1} 号槽位 (${data.parsed.server}:${data.parsed.port})`);
+  });
+}
+
+async function auditSlot(idx) {
+  await withButtonState(`btn-audit-${idx}`, "并发体检中 (~5s)…", async () => {
+    const s = collectSlots()[idx];
+    const resp = await fetch("/api/audit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(s),
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "体检失败");
+    const a = data.audit;
+    const ev = a.evaluation;
+    const panel = document.getElementById(`audit-${idx}`);
+    panel.className = "audit-panel " + (ev.verdict === "PASS" ? "pass" : (ev.verdict === "WARN" ? "warn" : "fail"));
+    const okRelays = (a.relays || []).filter((r) => r.ok).slice(0, 3);
+    const relayHtml = okRelays.length
+      ? okRelays.map((r) => `${r.relay} (${r.protocol} · <b>${r.delay_ms}ms</b>)`).join(" ｜ ")
+      : "⚠️ 所有候选跳板均未连通";
+    if (a.recommended_protocol) document.getElementById(`s${idx}-type`).value = a.recommended_protocol;
+    panel.innerHTML = `
+      <div><strong>判定：${ev.verdict}</strong>（${a.elapsed_sec}s）· <b>${ev.country} ${ev.city}</b> · <b>${ev.isp || "未知"}</b> · 欺诈分：<b>${ev.score}</b></div>
+      <div style="margin-top:4px;">结论：${ev.summary}</div>
+      <div style="margin-top:4px;">实测最快跳板：${relayHtml}</div>
+    `;
+    if (ev.verdict === "FAIL" || !okRelays.length) showToast(`${s.server} 体检存在风险或不通`, false);
+    else showToast(`${s.server} 体检通过（最快 ${okRelays[0].delay_ms}ms）`);
+  });
+}
+
+async function runDnsBenchmark(btnId) {
+  await withButtonState(btnId || "btn-dns-bench", "并发实测 7 路 DNS…", async () => {
+    const resp = await fetch("/api/dns-bench");
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || "DNS 实测失败");
+    const box = document.getElementById("dns-bench-result");
+    if (!box) return;
+    box.style.display = "block";
+    const itemsHtml = (data.items || []).map((it) => {
+      const ok = it.ok_count > 0;
+      const cls = !ok ? "fail" : (it.avg_ms <= 260 ? "ok" : "warn");
+      const metric = ok ? `${it.avg_ms}ms (${it.ok_count}/${it.total})` : `超时 (0/${it.total})`;
+      return `<div class="dns-bench-item ${cls}"><span>${escapeHtml(it.name)}</span><strong>${escapeHtml(metric)}</strong></div>`;
+    }).join("");
+    const recKey = data.recommended_profile || "dual_doh";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 10px;border-radius:8px;background:#eef7f3;border:1px solid #c3e3d6;font-size:12.5px;color:#175640;">
+        <span>💡 <strong>实测建议：</strong>${escapeHtml(data.recommended_reason || "")}</span>
+        <button type="button" class="btn-primary" id="btn-apply-rec-dns" style="padding:4px 10px;font-size:12px;" onclick="applyRecommendedDns('${escapeHtml(recKey)}')">✨ 套用「${escapeHtml(data.recommended_label || recKey)}」</button>
+      </div>
+      <div class="dns-bench-grid">${itemsHtml}</div>
+    `;
+    showToast(`DNS 实测完成：推荐「${data.recommended_label || recKey}」`);
+  });
+}
+
+async function applyRecommendedDns(profileKey) {
+  const sel = document.getElementById("dns-profile-select");
+  if (sel && DNS_PROFILE_META[profileKey]) {
+    sel.value = profileKey;
+    updateConfigTocBadges();
+  }
+  await applyRulesFast("btn-apply-rec-dns");
+}
+
+async function applyRulesFast(btnOrId) {
+  let okDone = false;
+  await withButtonState(btnOrId || "btn-refresh-rules", "正在极速刷新规则…", async () => {
+    const presets = collectPresets();
+    const exemptAg = document.getElementById("p-exempt-ag").checked;
+    const customDomains = document.getElementById("custom-domains").value;
+    const dnsProfile = getSelectedDnsProfile();
+    const resp = await fetch("/api/apply-rules", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        presets,
+        exempt_antigravity: exemptAg,
+        custom_domains: customDomains,
+        dns_profile: dnsProfile,
+      }),
+    });
+    if (resp.status === 404) {
+      const btn = typeof btnOrId === "string" ? document.getElementById(btnOrId) : (btnOrId || document.getElementById("btn-refresh-rules"));
+      if (btn) btn.textContent = "旧进程兼容重载中（请重开工作台享0.3秒刷新）…";
+      const fbResp = await fetch("/api/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          active_slot: getActiveSlotRadio(),
+          slots: collectSlots(),
+          presets,
+          exempt_antigravity: exemptAg,
+          custom_domains: customDomains,
+          dns_profile: dnsProfile,
+        }),
+      });
+      const fbData = await fbResp.json();
+      if (!fbResp.ok || !fbData.ok) throw new Error(fbData.error || "刷新分流规则失败");
+      savedRulesSignature = computeRulesSignature(presets, exemptAg, customDomains, dnsProfile);
+      renderQuickSwitch(fbData.live_group);
+      updateConfigTocBadges();
+      showToast("分流规则已重载生效（当前后台为旧进程，重开工作台后即可 0.3 秒极速刷新）");
+      okDone = true;
+      return;
+    }
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || "刷新分流规则失败");
+    const st = data.state || {};
+    document.getElementById("custom-domains").value = (st.custom_domains || []).join("\n");
+    const appliedDns = st.dns_profile || dnsProfile;
+    const selDns = document.getElementById("dns-profile-select");
+    if (selDns && DNS_PROFILE_META[appliedDns]) selDns.value = appliedDns;
+    savedRulesSignature = computeRulesSignature(
+      st.presets || presets,
+      st.exempt_antigravity !== undefined ? !!st.exempt_antigravity : exemptAg,
+      st.custom_domains || customDomains,
+      appliedDns
+    );
+    if (Array.isArray(data.profiles)) renderProfilesBar(data.profiles);
+    const live = data.live_group || (data.result && data.result.live) || {};
+    renderQuickSwitch(live);
+    updateConfigTocBadges();
+    const secStr = (data.result && data.result.elapsed_ms) ? `${(data.result.elapsed_ms / 1000).toFixed(2)} 秒` : "极速";
+    const dnsLabel = (data.result && data.result.dns_label) || (DNS_PROFILE_META[appliedDns] && DNS_PROFILE_META[appliedDns].label) || appliedDns;
+    const routeMsg = presets.google
+      ? `Google 走住宅（${live.exit_now || "主力住宅"}）`
+      : `Google 走机场（${live.main_now || "主选择组"}）`;
+    showToast(`已 ${secStr} 刷新并断开旧连接！${routeMsg} · DNS：${dnsLabel}`);
+    okDone = true;
+  });
+  if (okDone) {
+    void runLiveCheck(false);
+  }
+}
+
+async function applyConfig(btnOrId) {
+  await withButtonState(btnOrId || "btn-apply", "预检并强制覆盖内核中…", async () => {
+    const payload = {
+      active_slot: getActiveSlotRadio(),
+      slots: collectSlots(),
+      presets: collectPresets(),
+      exempt_antigravity: document.getElementById("p-exempt-ag").checked,
+      custom_domains: document.getElementById("custom-domains").value,
+      dns_profile: getSelectedDnsProfile(),
+    };
+    const resp = await fetch("/api/apply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "应用失败");
+    savedRulesSignature = computeRulesSignature(payload.presets, payload.exempt_antigravity, payload.custom_domains, payload.dns_profile);
+    updateConfigTocBadges();
+    renderHistory(data.history || []);
+    renderQuickSwitch(data.live_group);
+    const extra = data.result.auto_switched_relay ? `（已自动将不通跳板切至 ${data.result.auto_switched_relay}）` : "";
+    showToast(`已强制覆盖生效，当前激活：${data.result.active_exit_node}${extra}`);
+    await runLiveCheck(false);
+  });
+}
+
+function buildStandardSrUri(slotObj, remark) {
+  const raw = `${slotObj.username}:${slotObj.password}@${slotObj.server}:${slotObj.port}`;
+  const b64 = btoa(unescape(encodeURIComponent(raw)));
+  const scheme = String(slotObj.type || "socks5").toLowerCase().startsWith("socks") ? "socks" : "http";
+  return `${scheme}://${b64}?remarks=${encodeURIComponent(remark)}`;
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+async function copyTextValue(txt, btnId, toastMsg) {
+  if (!txt) { showToast("内容为空，请先检查第 1 步住宅槽位", false); return; }
+  await withButtonState(btnId, "复制中…", async () => {
+    try {
+      await navigator.clipboard.writeText(txt);
+    } catch (_e) {
+      const t = document.createElement("textarea");
+      t.value = txt;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    showToast(toastMsg || "已复制到剪贴板");
+  });
+}
+
+let lastSpeedData = null;
+
+function setSpeedFilter(uid) {
+  speedFilterUid = uid;
+  if (lastSpeedData) renderSpeedTable(lastSpeedData);
+}
+
+function toggleSpeedCollapse() {
+  speedTableCollapsed = !speedTableCollapsed;
+  if (lastSpeedData) renderSpeedTable(lastSpeedData);
+}
+
+async function runSpeedBenchmark(scope, btnId) {
+  await withButtonState(btnId, "正在实测延迟与海外4线程真带宽…", async () => {
+    const wrap = document.getElementById("spd-result-wrap");
+    wrap.style.display = "block";
+    speedFilterUid = "ALL";
+    speedTableCollapsed = false;
+    wrap.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:13px;">⏳ 正在隔离启动临时测速内核，全局扫描机场节点、并发探测住宅连通性并跑满 4 线程海外真实下载带宽，请稍候约 10～15 秒…</div>';
+    const resp = await fetch("/api/speed-benchmark", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scope }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || "测速失败");
+    lastSpeedData = data;
+    if (Array.isArray(data.all_profiles)) renderProfilesBar(data.all_profiles);
+    renderSpeedTable(data);
+    const best = (data.items || []).find((x) => x.res_ok);
+    const bestProf = best ? (best.profile_display || best.profile_name) : "";
+    showToast(best ? `测速完成！最快可用跳板：${bestProf} · ${best.node_name} (${best.speed_mb_s} MB/s)` : "测速完成");
+  });
+}
+
+function renderSpeedTable(data) {
+  const wrap = document.getElementById("spd-result-wrap");
+  const allItems = data.items || [];
+  if (!allItems.length) {
+    wrap.innerHTML = '<div style="padding:10px;color:var(--muted);">未找到候选节点</div>';
+    return;
+  }
+  const profGroups = [];
+  const seenP = new Set();
+  allItems.forEach((it) => {
+    if (!seenP.has(it.profile_uid)) {
+      seenP.add(it.profile_uid);
+      const cnt = allItems.filter((x) => x.profile_uid === it.profile_uid).length;
+      profGroups.push({ uid: it.profile_uid, label: it.profile_display || it.profile_name, count: cnt });
+    }
+  });
+
+  const visibleItems = speedFilterUid === "ALL"
+    ? allItems.map((it, origIdx) => ({ it, origIdx }))
+    : allItems.map((it, origIdx) => ({ it, origIdx })).filter((x) => x.it.profile_uid === speedFilterUid);
+
+  const filterBarHtml = profGroups.length > 1
+    ? `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span style="font-size:12px;color:var(--muted);">按机场筛选：</span>
+        <button type="button" class="filter-pill ${speedFilterUid === 'ALL' ? 'active' : ''}" onclick="setSpeedFilter('ALL')">全部 (${allItems.length})</button>
+        ${profGroups.map((pg) => `<button type="button" class="filter-pill ${speedFilterUid === pg.uid ? 'active' : ''}" onclick="setSpeedFilter('${escapeHtml(pg.uid)}')">${escapeHtml(pg.label)} (${pg.count})</button>`).join("")}
+      </div>`
+    : `<span></span>`;
+
+  const collapseBtnHtml = `<button type="button" class="btn-outline btn-xs" onclick="toggleSpeedCollapse()">${speedTableCollapsed ? '🔽 展开测速结果表' : '🔼 折叠收起表格'}</button>`;
+
+  if (speedTableCollapsed) {
+    const best = allItems.find((x) => x.res_ok);
+    const bestTxt = best ? `最快：${escapeHtml(best.profile_display || best.profile_name)} · ${escapeHtml(best.node_name)} (${best.speed_mb_s} MB/s)` : "";
+    wrap.innerHTML = `<div style="margin-top:10px;padding:8px 12px;background:#f8f7f3;border:1px solid var(--border);border-radius:9px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+      <span>📊 已收起 ${allItems.length} 条测速结果 · <strong>${bestTxt}</strong></span>
+      ${collapseBtnHtml}
+    </div>`;
+    return;
+  }
+
+  const maxSpd = Math.max(1, ...allItems.map((x) => x.speed_mb_s || 0));
+  const rowsHtml = visibleItems.map(({ it, origIdx }) => {
+    const isCur = !!it.is_current_relay;
+    const dDelay = it.direct_delay_ms > 0 ? `${it.direct_delay_ms} ms` : "超时";
+    const rBadge = it.res_ok
+      ? `<span style="color:#065f46;font-weight:600;">✅ 通 (${it.res_delay_ms} ms)</span>`
+      : `<span style="color:#b91c1c;font-weight:600;">❌ 不通住宅</span>`;
+    let spdCell = '<span style="color:var(--muted);">未测下载</span>';
+    if (it.speed_tested) {
+      const pct = Math.min(100, Math.round(((it.speed_mb_s || 0) / maxSpd) * 100));
+      spdCell = `<span class="spd-bar-bg"><span class="spd-bar-fill" style="width:${pct}%"></span></span><strong>${it.speed_mb_s.toFixed(2)} MB/s</strong> <span style="color:var(--muted);font-size:12px;">(${it.speed_mbps} Mbps)</span>`;
+    }
+    let actBtn = '';
+    const btnDomId = `btn-sw-relay-${origIdx}`;
+    if (isCur) {
+      actBtn = '<span style="color:#065f46;font-weight:700;font-size:12.5px;">● 当前正在使用</span>';
+    } else if (!it.res_ok) {
+      actBtn = '<button class="btn-outline" disabled style="opacity:0.5;padding:4px 10px;font-size:12px;">不可做住宅跳板</button>';
+    } else {
+      const lbl = it.in_active_profile ? "⚡ 一键设为跳板" : "🌐 跨订阅切为此跳板";
+      actBtn = `<button class="btn-primary" id="${btnDomId}" style="padding:5px 11px;font-size:12px;" onclick="switchRelayFromTable(${origIdx}, '${btnDomId}')">${lbl}</button>`;
+    }
+    return `<tr class="${isCur ? 'cur-row' : ''}">
+      <td>#${origIdx + 1}</td>
+      <td><span class="tag-prof">${escapeHtml(it.profile_display || it.profile_name)}</span></td>
+      <td><strong>${escapeHtml(it.node_name)}</strong>${isCur ? '<span class="tag-active">当前跳板</span>' : ''}</td>
+      <td>${dDelay}</td>
+      <td>${rBadge}</td>
+      <td>${spdCell}</td>
+      <td>${actBtn}</td>
+    </tr>`;
+  }).join("");
+  wrap.innerHTML = `
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <div style="font-size:12px;color:var(--muted);">校验目标住宅出口：<strong>${escapeHtml(data.target_exit || '')}</strong></div>
+      ${filterBarHtml}
+      ${collapseBtnHtml}
+    </div>
+    <div class="spd-scroll-box">
+      <table class="spd-table">
+        <thead><tr><th>总排名</th><th>所属机场订阅</th><th>候选跳板节点</th><th>单跳绿字延迟</th><th>跳住宅连通性</th><th>海外4线程真实峰值</th><th>一键操作</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>`;
+}
+
+async function switchRelayFromTable(itemIdx, btnId) {
+  if (!lastSpeedData || !lastSpeedData.items || !lastSpeedData.items[itemIdx]) return;
+  const item = lastSpeedData.items[itemIdx];
+  await withButtonState(btnId, "切换跳板中…", async () => {
+    const resp = await fetch("/api/switch-relay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile_uid: item.profile_uid, node_name: item.node_name }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || "切换跳板失败");
+    lastSpeedData.items.forEach((x, i) => {
+      x.is_current_relay = (i === itemIdx);
+      x.in_active_profile = (x.profile_uid === item.profile_uid);
+    });
+    if (detectedProfiles.length) {
+      detectedProfiles.forEach((p) => { p.is_active = (p.uid === item.profile_uid); });
+      renderProfilesBar(detectedProfiles);
+    }
+    renderSpeedTable(lastSpeedData);
+    if (data.result && data.result.live) renderQuickSwitch(data.result.live);
+    showToast(`已切换跳板至：${item.profile_display || item.profile_name} · ${data.result.switched_relay}（旧慢连接已清理）`);
+    await runLiveCheck(false);
+  });
+}
+
+async function openManualDirectly(btnOrId) {
+  await withButtonState(btnOrId || "btn-open-docx", "正在打开教程…", async () => {
+    const payload = {
+      active_slot: getActiveSlotRadio(),
+      slots: collectSlots(),
+      presets: collectPresets(),
+      exempt_antigravity: document.getElementById("p-exempt-ag").checked,
+      custom_domains: document.getElementById("custom-domains").value,
+    };
+    const resp = await fetch("/api/open-manual", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || "打开教程失败");
+    showToast(`已在桌面直接打开完整图文教程：${data.path}`);
+  });
+}
+
+async function downloadManualDocx() {
+  await withButtonState("btn-dl-docx", "生成 Word 中…", async () => {
+    const slots = collectSlots();
+    const payload = {
+      active_slot: getActiveSlotRadio(),
+      slots,
+      presets: collectPresets(),
+      exempt_antigravity: document.getElementById("p-exempt-ag").checked,
+      custom_domains: document.getElementById("custom-domains").value,
+    };
+    const resp = await fetch("/api/export-docx", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      throw new Error(errData.error || `生成手册失败 (HTTP ${resp.status})`);
+    }
+    const blob = await resp.blob();
+    const fname = "电脑+iPhone小火箭+安卓Bettbox住宅IP完整实战手册.docx";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    showToast(`已生成并下载含最新二维码的 ${fname} (${Math.round(blob.size / 1024)} KB)`);
+  });
+}
+
+async function syncBundleToDisk() {
+  await withButtonState("btn-sync-bundle", "同步落盘中…", async () => {
+    const payload = {
+      active_slot: getActiveSlotRadio(),
+      slots: collectSlots(),
+      presets: collectPresets(),
+      exempt_antigravity: document.getElementById("p-exempt-ag").checked,
+      custom_domains: document.getElementById("custom-domains").value,
+    };
+    const resp = await fetch("/api/sync-bundle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) throw new Error(data.error || "同步失败");
+    showToast(`已同步 ${data.files.length} 个文件至 ${data.target_dir}`);
+  });
+}
+
+function downloadFile(filename, content) {
+  if (!content) { showToast("无可下载内容", false); return; }
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  showToast(`已下载 ${filename}`);
+}
+
+async function refreshExports() {
+  await withButtonState("btn-gen-export", "生成中…", async () => {
+    const slots = collectSlots();
+    const activeIdx = getActiveSlotRadio() - 1;
+    const enabledSlots = slots.filter((s) => s.enabled && s.server && s.port > 0);
+    if (!enabledSlots.length) throw new Error("请先在第 1 步填写至少 1 个住宅 IP 与端口");
+    const primarySlot = (slots[activeIdx] && slots[activeIdx].enabled && slots[activeIdx].server) ? slots[activeIdx] : enabledSlots[0];
+
+    const payload = {
+      active_slot: getActiveSlotRadio(),
+      slots,
+      presets: collectPresets(),
+      exempt_antigravity: document.getElementById("p-exempt-ag").checked,
+      custom_domains: document.getElementById("custom-domains").value,
+    };
+    const resp = await fetch("/api/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "导出失败");
+
+    const remarkFixed = "🏠住宅出口-勿选";
+    // 前端同步兜底生成标准 socks:// 协议链接，即使旧后台服务未重启也 100% 产出正确协议！
+    const pureNodeUri = buildStandardSrUri(primarySlot, remarkFixed);
+    const modText = data.exports.shadowrocket_custom_module || "";
+
+    const orderedSlots = [primarySlot, ...enabledSlots.filter((s) => s !== primarySlot)];
+    const srNodes = orderedSlots.map((s, idx) => {
+      const rmk = idx === 0
+        ? remarkFixed
+        : ((s.label && (s.label.includes("日") || s.label.toUpperCase().includes("JP"))) ? "🏠日本住宅-勿选" : `🏠${s.label || "备用"}-勿选`);
+      return {
+        isPrimary: idx === 0,
+        title: `${idx === 0 ? "主力" : "备用"} · ${s.label || ("槽位" + (idx + 1))} (${s.server})`,
+        remark: rmk,
+        uri: buildStandardSrUri(s, rmk),
+        slot: s,
+      };
+    });
+
+    cachedExports = {
+      verge: data.exports.clash_verge_js || "",
+      flclash: data.exports.flclash_js || "",
+    };
+    srState = {
+      modText,
+      fullConf: data.exports.shadowrocket_full_conf || "",
+      nodeUri: srNodes[0].uri,
+      nodes: srNodes,
+      manual: {
+        type: String(primarySlot.type || "socks5").toLowerCase().startsWith("socks") ? "Socks5" : "HTTP",
+        server: primarySlot.server,
+        port: String(primarySlot.port),
+        username: primarySlot.username,
+        password: primarySlot.password,
+        remark: remarkFixed,
+      },
+    };
+
+    document.getElementById("sr-mod-preview").value = modText;
+    document.getElementById("flclash-box").value = cachedExports.flclash;
+    document.getElementById("verge-box").value = cachedExports.verge;
+
+    const nodesGrid = document.getElementById("sr-nodes-grid");
+    nodesGrid.innerHTML = srNodes.map((nd, idx) => `
+      <div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:#faf9f5;display:flex;gap:12px;align-items:center;">
+        <div class="qr-box" id="sr-qr-${idx}" style="width:136px;height:136px;flex-shrink:0;"></div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+          <strong style="font-size:13.5px;">${escapeHtml(nd.title)}</strong>
+          <span style="font-size:12px;color:var(--muted);">备注：<code>${escapeHtml(nd.remark)}</code></span>
+          <button class="btn-primary btn-xs" id="btn-cp-nd-${idx}" onclick="copyTextValue(srState.nodes[${idx}].uri, 'btn-cp-nd-${idx}', '已复制 ${escapeHtml(nd.title)} 纯链接')">📋 复制此节点纯链接</button>
+        </div>
+      </div>
+    `).join("");
+    srNodes.forEach((nd, idx) => {
+      const box = document.getElementById(`sr-qr-${idx}`);
+      if (box && window.QRCode) {
+        new window.QRCode(box, { text: nd.uri, width: 116, height: 116 });
+      }
+    });
+
+    const m = srState.manual;
+    const rows = [
+      ["类型", m.type, ""],
+      ["服务器 (地址)", m.server, "m-srv"],
+      ["端口", m.port, "m-prt"],
+      ["用户", m.username, "m-usr"],
+      ["密码", m.password, "m-pwd"],
+      ["备注（必一致）", m.remark, "m-rmk"],
+    ];
+    document.getElementById("sr-manual-grid").innerHTML = rows.map(([k, val, id], idx) => {
+      const btnHtml = id
+        ? `<button class="btn-outline btn-xs" id="btn-cp-${id}" onclick="copyTextValue(${JSON.stringify(val).replace(/"/g, '&quot;')}, 'btn-cp-${id}', '已复制 ${k}')">复制</button>`
+        : `<span></span>`;
+      return `<span style="color:var(--muted)">${escapeHtml(k)}</span><code>${escapeHtml(val)}</code>${btnHtml}`;
+    }).join("");
+
+    document.getElementById("export-area").style.display = "block";
+    showToast("已生成手机端扫码与分步导入面板（支持直接扫码或纯链接复制）");
+  });
+}
+
+function switchTab(tab, btnEl) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+  btnEl.classList.add("active");
+  document.querySelectorAll(".exp-panel").forEach((p) => p.classList.remove("active"));
+  const target = document.getElementById(`panel-${tab}`);
+  if (target) target.classList.add("active");
+}
+
+async function runLiveCheck(toastOnFinish = false) {
+  await withButtonState("btn-live-check", "检测中…", async () => {
+    const chkBadge = document.getElementById("nav-badge-check");
+    if (chkBadge) { chkBadge.className = "toc-badge"; chkBadge.textContent = "检测中…"; }
+    const resp = await fetch("/api/live-check");
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "检测失败");
+    document.getElementById("live-pill").textContent = data.live_ip ? `当前实况出口：${data.live_ip}` : "出口未连通";
+    if (data.live_group) renderQuickSwitch(data.live_group);
+    if (chkBadge) {
+      chkBadge.className = "toc-badge " + (data.all_ok ? "ok" : "err");
+      chkBadge.textContent = data.all_ok ? "✅ 全绿" : "⚠️ 异常";
+    }
+    document.getElementById("live-check-list").innerHTML = (data.checks || []).map((c) => {
+      const cls = !c.ok ? "tag-err" : (c.warn ? "tag-warn" : "tag-ok");
+      const icon = !c.ok ? "❌ 异常" : (c.warn ? "⚠️ 提示" : "✅ 通过");
+      return `<div class="check-row"><span><strong>${c.name}</strong> · ${c.detail}</span><span class="${cls}">${icon}</span></div>`;
+    }).join("");
+    if (toastOnFinish) {
+      if (data.all_ok) showToast(`实况全绿（当前出口 ${data.live_ip}）`);
+      else showToast("存在异常项，请检查跳板或住宅节点", false);
+    }
+  });
+}
+
+async function initPage() {
+  try {
+    let savedVm = "paged";
+    try { savedVm = localStorage.getItem("homeport_view_mode") || "paged"; } catch (_e) {}
+    setViewMode(savedVm === "all" ? "all" : "paged");
+
+    const resp = await fetch("/api/state");
+    const data = await resp.json();
+    if (data.ok && data.state) {
+      const st = data.state;
+      (st.slots || []).slice(0, 2).forEach((s, idx) => fillSlot(idx, s));
+      const act = st.active_slot === 2 ? 2 : 1;
+      document.getElementById(`s${act - 1}-active`).checked = true;
+      const p = st.presets || {};
+      document.getElementById("p-google").checked = p.google !== false;
+      document.getElementById("p-claude").checked = p.claude !== false;
+      document.getElementById("p-openai").checked = p.openai !== false;
+      document.getElementById("p-twitter").checked = p.twitter !== false;
+      document.getElementById("p-stripe").checked = p.stripe !== false;
+      document.getElementById("p-ipcheck").checked = p.ipcheck !== false;
+      document.getElementById("p-exempt-ag").checked = Boolean(st.exempt_antigravity);
+      document.getElementById("custom-domains").value = (st.custom_domains || []).join("\n");
+      const initDns = (st.dns_profile && DNS_PROFILE_META[st.dns_profile]) ? st.dns_profile : "dual_doh";
+      const dnsSel = document.getElementById("dns-profile-select");
+      if (dnsSel) dnsSel.value = initDns;
+      savedRulesSignature = computeRulesSignature(p, Boolean(st.exempt_antigravity), st.custom_domains || [], initDns);
+      renderHistory(data.history || []);
+      renderQuickSwitch(data.live_group);
+      renderProfilesBar(data.profiles || []);
+      updateConfigTocBadges();
+      document.querySelectorAll('input[type="checkbox"], #custom-domains, #dns-profile-select').forEach((el) => {
+        el.addEventListener("change", updateConfigTocBadges);
+        if (el.id === "custom-domains") el.addEventListener("input", updateConfigTocBadges);
+      });
+    }
+    await runLiveCheck(false);
+  } catch (err) {
+    showToast("读取状态失败：" + err.message, false);
+  }
+}
+
+window.addEventListener("DOMContentLoaded", initPage);
+</script>
+</body>
+</html>
